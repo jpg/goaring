@@ -9,22 +9,26 @@ over the data sets. For new results the Go libraries run with the garbage collec
 reused memory it only runs between the passes that are timed, because most of the garbage is the
 copies that the legacy library needs first, which are not timed.
 
-These are from GitHub's runners, on 2026-12-27, a little before version 1.0. GitHub picks the
-processor, and five runs met four of them. The averages over the 12 real data sets:
+These are from version 1.0.0 on GitHub's runners, on 2026-12-29. GitHub picks the processor, and
+nine runs on each of ARM and x86 met eight of them. The averages over the 12 real data sets:
 
 | Processor | Goaring, new results | Goaring, reused memory | Legacy Go, new results | Legacy Go, reused memory |
 |---|--:|--:|--:|--:|
-| ARM Neoverse V3 | 1.30 | 1.22 | 0.43 | 0.31 |
-| ARM Neoverse N2 | 1.22 | 1.14 | 0.44 | 0.34 |
-| AMD EPYC 9V45 | 1.18 | 1.14 | 0.36 | 0.29 |
-| AMD EPYC 7763 | 1.13 | 1.11 | 0.38 | 0.30 |
+| ARM Neoverse V3 | 1.31 | 1.22 | 0.44 | 0.34 |
+| ARM Neoverse N2 | 1.20 | 1.13 | 0.42 | 0.32 |
+| AMD EPYC 9V74 | 1.22 | 1.19 | 0.38 | 0.30 |
+| AMD EPYC 9V45 | 1.20 | 1.14 | 0.37 | 0.29 |
+| Intel Xeon 8573C | 1.20 | 1.18 | 0.39 | 0.33 |
+| Intel Xeon 6975P-C | 1.18 | 1.14 | 0.40 | 0.34 |
+| AMD EPYC 7763 | 1.15 | 1.13 | 0.39 | 0.31 |
+| Intel Xeon 8370C | 1.07 | 1.01 | 0.37 | 0.29 |
 
-Each row is the first run on that processor, and later ones were within 0.02. The EPYC 7763 has no
+Each row is the first run on that processor, and later ones were within 0.03. The EPYC 7763 has no
 AVX-512. The tables below are from the Neoverse N2 (ARM) and the EPYC 9V45 (x86).
-[Every row](internal/compare/leaderboard/results) of these four runs is in the repository.
+[Every row](internal/compare/leaderboard/results) of these eight runs is in the repository.
 
 Compare figures within a processor, not between them. Half of Goaring's races vary by 2% or less
-from round to round on ARM and 7% on this x86, and one in ten by more than 7% and 20%.
+from round to round on ARM and 7% on this x86, and one in ten by more than 8% and 18%.
 
 The [rules](internal/compare/leaderboard/RULES.md) end with a log of every change to them, and
 [the calls](internal/compare/leaderboard/CALLS.md) are listed for each library. To repeat it,
@@ -35,37 +39,37 @@ disk, and takes about 20 minutes.
 
 | Test | ARM: Goaring | roaring-rs | Legacy Go | x86: Goaring | roaring-rs | Legacy Go |
 |---|--:|--:|--:|--:|--:|--:|
-| and | 1.03 | 0.91 | 0.59 | 0.85 | 0.79 | 0.38 |
-| or | 0.97 | 0.82 | 0.42 | 0.87 | 0.65 | 0.34 |
-| xor | 0.97 | 0.58 | 0.13 | 0.90 | 0.50 | 0.15 |
-| andnot | 0.98 | 0.84 | 0.26 | 0.89 | 0.74 | 0.23 |
-| count | 1.03 | 0.51 | 0.66 | 0.95 | 0.55 | 0.44 |
-| pairs | 1.12 | 0.97 | 0.53 | 0.85 | 0.76 | 0.28 |
-| union-of-all | 1.26 | 0.16 | 0.40 | 1.51 | 0.15 | 0.40 |
-| intersection-of-many | 1.06 | 1.20 | 0.56 | 0.76 | 0.85 | 0.32 |
-| iterate | 1.77 | 0.77 | 0.53 | 1.48 | 0.57 | 0.40 |
-| skip-ahead | 1.22 | 1.28 | 0.83 | 1.09 | 1.01 | 0.72 |
-| lookup | 0.72 | 1.42 | 0.60 | 0.64 | 0.94 | 0.60 |
-| random-lookup | 1.00 | 1.15 | 0.66 | 1.18 | 1.81 | 0.69 |
-| build-sorted | 5.84 | 0.90 | 0.52 | 7.51 | 1.21 | 0.49 |
-| build-shuffled | 4.91 | 2.14 | 0.82 | 6.13 | 2.51 | 0.71 |
-| write | 0.47 | 0.63 | 0.18 | 0.43 | 0.64 | 0.15 |
-| load | 1.21 | 0.83 | 0.34 | 1.33 | 0.84 | 0.30 |
-| open | 0.84 | 0.38 | 0.25 | 1.00 | 0.39 | 0.23 |
+| and | 0.99 | 0.91 | 0.55 | 0.81 | 0.77 | 0.37 |
+| or | 0.91 | 0.82 | 0.40 | 0.88 | 0.66 | 0.35 |
+| xor | 0.93 | 0.58 | 0.13 | 0.92 | 0.50 | 0.14 |
+| andnot | 0.94 | 0.84 | 0.25 | 0.91 | 0.74 | 0.23 |
+| count | 1.01 | 0.51 | 0.65 | 0.98 | 0.51 | 0.46 |
+| pairs | 1.05 | 0.96 | 0.50 | 0.85 | 0.75 | 0.28 |
+| union-of-all | 1.25 | 0.16 | 0.38 | 1.51 | 0.16 | 0.42 |
+| intersection-of-many | 1.06 | 1.22 | 0.54 | 0.77 | 0.86 | 0.33 |
+| iterate | 1.78 | 0.77 | 0.53 | 1.48 | 0.55 | 0.40 |
+| skip-ahead | 1.22 | 1.26 | 0.81 | 1.23 | 1.23 | 0.83 |
+| lookup | 0.74 | 1.45 | 0.60 | 0.65 | 0.95 | 0.63 |
+| random-lookup | 1.00 | 1.16 | 0.66 | 1.19 | 1.83 | 0.69 |
+| build-sorted | 5.80 | 0.89 | 0.49 | 7.48 | 1.15 | 0.47 |
+| build-shuffled | 4.81 | 2.14 | 0.80 | 6.20 | 2.52 | 0.70 |
+| write | 0.44 | 0.63 | 0.17 | 0.45 | 0.63 | 0.15 |
+| load | 1.15 | 0.83 | 0.32 | 1.34 | 0.84 | 0.30 |
+| open | 0.82 | 0.38 | 0.25 | 1.04 | 0.40 | 0.23 |
 
-Goaring is behind CRoaring at `write`, which here includes allocating the bytes, at
-`lookup`, and on this x86 by 10 to 24% at most set operations when the result is new. On ARM
-those are level or better. It is well ahead at building sets.
+Goaring is behind CRoaring at `write`, which here includes allocating the bytes, and at `lookup`.
+It is also behind at most set operations when the result is new: by 8 to 23% on this x86, and by 1
+to 9% on this ARM, where it is behind at `open` too. It is well ahead at building sets.
 
 ## Reused memory, 12 real data sets
 
 | Test | ARM: Goaring | roaring-rs | Legacy Go | x86: Goaring | roaring-rs | Legacy Go |
 |---|--:|--:|--:|--:|--:|--:|
-| and | 1.79 | 1.04 | 1.07 | 1.68 | 1.01 | 0.79 |
-| or | 1.29 | 0.63 | 0.60 | 1.26 | 0.50 | 0.49 |
-| xor | 1.19 | 0.47 | 0.11 | 1.17 | 0.41 | 0.10 |
-| andnot | 0.76 | 0.68 | 0.23 | 0.86 | 0.69 | 0.24 |
-| write | 0.91 | 0.62 | 0.28 | 0.88 | 0.64 | 0.23 |
+| and | 1.79 | 1.05 | 1.07 | 1.69 | 1.02 | 0.80 |
+| or | 1.28 | 0.63 | 0.58 | 1.28 | 0.51 | 0.48 |
+| xor | 1.18 | 0.47 | 0.09 | 1.18 | 0.40 | 0.09 |
+| andnot | 0.75 | 0.68 | 0.23 | 0.86 | 0.69 | 0.23 |
+| write | 0.91 | 0.62 | 0.27 | 0.87 | 0.63 | 0.24 |
 
 Goaring is behind CRoaring at `andnot` and `write` here.
 
@@ -77,16 +81,16 @@ the 32-bit range.
 
 | Data | ARM: Goaring | roaring-rs | Legacy Go | x86: Goaring | roaring-rs | Legacy Go |
 |---|--:|--:|--:|--:|--:|--:|
-| New result, Real | 1.22 | 0.80 | 0.44 | 1.18 | 0.74 | 0.36 |
-| New result, Unseen | 1.30 | 0.96 | 0.58 | 1.27 | 0.94 | 0.49 |
-| New result, Shuffled | 1.51 | 1.07 | 0.64 | 1.40 | 0.90 | 0.43 |
-| New result, Spread | 2.36 | 0.98 | 0.56 | 2.38 | 0.95 | 0.59 |
-| New result, Made up | 1.42 | 1.09 | 0.58 | 1.42 | 0.90 | 0.59 |
-| Reused memory, Real | 1.14 | 0.66 | 0.34 | 1.14 | 0.62 | 0.29 |
-| Reused memory, Unseen | 1.27 | 0.71 | 0.54 | 1.66 | 0.75 | 0.47 |
-| Reused memory, Shuffled | 1.57 | 1.03 | 0.82 | 1.76 | 0.94 | 0.53 |
-| Reused memory, Spread | 2.61 | 0.71 | 1.06 | 2.79 | 0.74 | 1.05 |
-| Reused memory, Made up | 1.07 | 0.65 | 0.49 | 1.12 | 0.56 | 0.70 |
+| New result, Real | 1.20 | 0.80 | 0.42 | 1.20 | 0.75 | 0.37 |
+| New result, Unseen | 1.26 | 0.97 | 0.56 | 1.27 | 0.92 | 0.50 |
+| New result, Shuffled | 1.48 | 1.07 | 0.62 | 1.42 | 0.91 | 0.43 |
+| New result, Spread | 2.50 | 0.99 | 0.55 | 2.54 | 0.95 | 0.59 |
+| New result, Made up | 1.37 | 1.09 | 0.56 | 1.38 | 0.90 | 0.60 |
+| Reused memory, Real | 1.13 | 0.67 | 0.32 | 1.14 | 0.62 | 0.29 |
+| Reused memory, Unseen | 1.26 | 0.71 | 0.51 | 1.71 | 0.76 | 0.48 |
+| Reused memory, Shuffled | 1.58 | 1.04 | 0.80 | 1.77 | 0.94 | 0.55 |
+| Reused memory, Spread | 2.62 | 0.72 | 1.06 | 2.74 | 0.74 | 1.06 |
+| Reused memory, Made up | 1.08 | 0.66 | 0.49 | 1.10 | 0.55 | 0.69 |
 
 ## As programs use it
 
