@@ -1,7 +1,7 @@
 # Leaderboard
 
-`./run.sh` races goaring against CRoaring 5.7.1 (C), roaring-rs 0.12.0 (Rust) and the
-legacy Go library (RoaringBitmap/roaring) 2.36.0 on the Linux machine it runs on. It
+`./run.sh` races goaring against CRoaring 5.7.1 (C), roaring-rs 0.12.0 (Rust) and
+RoaringBitmap/roaring 2.36.0 on the Linux machine it runs on. It
 takes about 20 minutes and writes `work/report.md`, and every row to `work/results.csv`.
 
 - [RULES.md](RULES.md) has the rules, and a log of every change to them.

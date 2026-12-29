@@ -2,17 +2,17 @@
 
 Speeds of Goaring, [CRoaring](https://github.com/RoaringBitmap/CRoaring) 5.7.1 (C),
 [roaring-rs](https://github.com/RoaringBitmap/roaring-rs) 0.12.0 (Rust) and
-[the legacy Go library](https://github.com/RoaringBitmap/roaring) 2.36.0, on one core.
+[RoaringBitmap/roaring](https://github.com/RoaringBitmap/roaring) 2.36.0, on one core.
 
 CRoaring is 1.00 everywhere, and 2.00 is twice as fast. Each figure is a geometric mean
 over the data sets. For new results the Go libraries run with the garbage collector on. For
 reused memory it only runs between the passes that are timed, because most of the garbage is the
-copies that the legacy library needs first, which are not timed.
+copies that RoaringBitmap/roaring needs first, which are not timed.
 
 These are from version 1.0.0 on GitHub's runners, on 2026-12-29. GitHub picks the processor, and
 nine runs on each of ARM and x86 met eight of them. The averages over the 12 real data sets:
 
-| Processor | Goaring, new results | Goaring, reused memory | Legacy Go, new results | Legacy Go, reused memory |
+| Processor | Goaring, new results | Goaring, reused memory | RoaringBitmap/roaring, new results | RoaringBitmap/roaring, reused memory |
 |---|--:|--:|--:|--:|
 | ARM Neoverse V3 | 1.31 | 1.22 | 0.44 | 0.34 |
 | ARM Neoverse N2 | 1.20 | 1.13 | 0.42 | 0.32 |
@@ -37,7 +37,7 @@ disk, and takes about 20 minutes.
 
 ## New results, 12 real data sets
 
-| Test | ARM: Goaring | roaring-rs | Legacy Go | x86: Goaring | roaring-rs | Legacy Go |
+| Test | ARM: Goaring | roaring-rs | RoaringBitmap/roaring | x86: Goaring | roaring-rs | RoaringBitmap/roaring |
 |---|--:|--:|--:|--:|--:|--:|
 | and | 0.99 | 0.91 | 0.55 | 0.81 | 0.77 | 0.37 |
 | or | 0.91 | 0.82 | 0.40 | 0.88 | 0.66 | 0.35 |
@@ -63,7 +63,7 @@ to 9% on this ARM, where it is behind at `open` too. It is well ahead at buildin
 
 ## Reused memory, 12 real data sets
 
-| Test | ARM: Goaring | roaring-rs | Legacy Go | x86: Goaring | roaring-rs | Legacy Go |
+| Test | ARM: Goaring | roaring-rs | RoaringBitmap/roaring | x86: Goaring | roaring-rs | RoaringBitmap/roaring |
 |---|--:|--:|--:|--:|--:|--:|
 | and | 1.79 | 1.05 | 1.07 | 1.69 | 1.02 | 0.80 |
 | or | 1.28 | 0.63 | 0.58 | 1.28 | 0.51 | 0.48 |
@@ -79,7 +79,7 @@ Goaring is behind CRoaring at `andnot` and `write` here.
 "Shuffled" and "Spread" are the real sets with their IDs mixed up, or spread over all of
 the 32-bit range.
 
-| Data | ARM: Goaring | roaring-rs | Legacy Go | x86: Goaring | roaring-rs | Legacy Go |
+| Data | ARM: Goaring | roaring-rs | RoaringBitmap/roaring | x86: Goaring | roaring-rs | RoaringBitmap/roaring |
 |---|--:|--:|--:|--:|--:|--:|
 | New result, Real | 1.20 | 0.80 | 0.42 | 1.20 | 0.75 | 0.37 |
 | New result, Unseen | 1.26 | 0.97 | 0.56 | 1.27 | 0.92 | 0.50 |
@@ -94,11 +94,11 @@ the 32-bit range.
 
 ## As programs use it
 
-`BenchmarkInPrograms` times what came up when Goaring took the place of the legacy Go library in
+`BenchmarkInPrograms` times what came up when Goaring took the place of RoaringBitmap/roaring in
 other programs: lists of IDs that are made, sent and read, rows that are looked up, sets that
 change. The race above has other rules and does not count these. In one run on GitHub's ARM
 runner (Neoverse N2), on 2026-12-28, Goaring was ahead at most of them, such as making a list (3.6 to
-19 times as fast). It was behind at these, where 0.50 takes twice as long as the legacy library:
+19 times as fast). It was behind at these, where 0.50 takes twice as long as RoaringBitmap/roaring:
 
 | Case | Goaring | Instead |
 |---|--:|---|
@@ -116,8 +116,8 @@ To repeat it, run `go test -bench InPrograms .` in `internal/compare`.
 
 ## AWS Lambda
 
-Goaring against the legacy Go library 2.34.0 (1.00) on the 12 real data sets: arm64, 1,769 MB,
-go1.27.4, in December 2026, before version 1.0. Lambda picks the processor. The legacy library makes
+Goaring against RoaringBitmap/roaring 2.34.0 (1.00) on the 12 real data sets: arm64, 1,769 MB,
+go1.27.4, in December 2026, before version 1.0. Lambda picks the processor. RoaringBitmap/roaring makes
 a new result in both of the first two columns, so the second shows what reusing memory saves as well.
 
 | Run | Processor | Set operations, new result | Goaring reusing memory | Intersection counts |
@@ -127,5 +127,5 @@ a new result in both of the first two columns, so the second shows what reusing 
 | 3 | Graviton2 | 3.99 | 8.62 | 1.69 |
 | 4 | Graviton3 | 3.53 | 9.63 | 1.41 |
 
-The legacy library is faster in a few cases with very small sets: by 3% at most on Graviton2.
+RoaringBitmap/roaring is faster in a few cases with very small sets: by 3% at most on Graviton2.
 In the one run on Graviton3 Goaring took up to 1.6 times as long there.

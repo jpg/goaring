@@ -22,11 +22,11 @@ var libraries = []struct{ name, title string }{
 	{"goaring", "goaring"},
 	{"croaring", "CRoaring"},
 	{"roaring-rs", "roaring-rs"},
-	{"roaring-go", "Legacy Go"},
+	{"roaring-go", "RoaringBitmap/roaring"},
 }
 
 var withoutGC = []struct{ name, title string }{
-	{"goaring-nogc", "goaring"}, {"roaring-go-nogc", "Legacy Go"},
+	{"goaring-nogc", "goaring"}, {"roaring-go-nogc", "RoaringBitmap/roaring"},
 }
 
 var classes = []struct{ name, title string }{
@@ -257,7 +257,7 @@ func report(w io.Writer, path, csvPath string) error {
 	fmt.Fprint(w, "\n## Races against CRoaring\n\n",
 		"Won, tied and lost. A race is one data set in one test, and is won by at least 5%.\n\n")
 	t = table{w: w}
-	t.row("Class, group", "goaring", "roaring-rs", "Legacy Go")
+	t.row("Class, group", "goaring", "roaring-rs", "RoaringBitmap/roaring")
 	for _, c := range classes {
 		for _, group := range append(slices.Clone(groups), "All") {
 			cells := []string{c.title + ", " + group}
@@ -307,7 +307,7 @@ func report(w io.Writer, path, csvPath string) error {
 		"Real data, new results. The collector is off during the timed work, which no program could keep up. ",
 		"These are not in any score above.\n\n")
 	t = table{w: w}
-	t.row("Test", "goaring", "goaring, no GC", "Legacy Go", "Legacy Go, no GC")
+	t.row("Test", "goaring", "goaring, no GC", "RoaringBitmap/roaring", "RoaringBitmap/roaring, no GC")
 	appendix := func(name string, score func(library string) float64) {
 		t.row(name, number(score("goaring")), number(score("goaring-nogc")),
 			number(score("roaring-go")), number(score("roaring-go-nogc")))

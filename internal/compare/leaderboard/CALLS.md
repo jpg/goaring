@@ -7,7 +7,7 @@ Where there are several, all are timed, and the library gets its fastest for eac
 set. That only helps the other libraries, because goaring has one call for every test.
 The names in the results (column `call`) are the ones used here.
 
-| Test | goaring | CRoaring (`roaring_bitmap_…`) | roaring-rs | Legacy Go |
+| Test | goaring | CRoaring (`roaring_bitmap_…`) | roaring-rs | RoaringBitmap/roaring |
 |---|---|---|---|---|
 | and, new | `And(nil, a, b)` | `and` | `&a & &b` | `And(a, b)` |
 | or, new | `Or(nil, a, b)` | `or` | `&a \| &b` | `Or(a, b)` |
@@ -37,8 +37,8 @@ The names in the results (column `call`) are the ones used here.
    The values are not used for anything while the clock runs.
 3. The result is not run-optimized for the libraries where that is a separate call.
    goaring always does it.
-4. Each library runs every check that it has. They do not all check the same: the legacy Go
-   library ignores where the data says that each container starts, and goaring gives an
+4. Each library runs every check that it has. They do not all check the same: RoaringBitmap/roaring
+   ignores where the data says that each container starts, and goaring gives an
    error if that is wrong. goaring and roaring-rs check in the same call.
 5. This call trusts the size in the data. A C program that does not would first call
    `portable_deserialize_size`, which is left out in CRoaring's favour. CRoaring's own
@@ -51,5 +51,5 @@ The names in the results (column `call`) are the ones used here.
    where it already is.
 
 The sets themselves are not built by the libraries. Each loads the same bytes, in which
-every container has its smallest form, run containers included. The legacy Go library wrote
+every container has its smallest form, run containers included. RoaringBitmap/roaring wrote
 them, after `RunOptimize`.

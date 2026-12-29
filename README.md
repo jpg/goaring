@@ -8,7 +8,7 @@
 [![Go Reference](https://pkg.go.dev/badge/github.com/jpg/goaring.svg)](https://pkg.go.dev/github.com/jpg/goaring)
 [![Tests](https://github.com/jpg/goaring/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/jpg/goaring/actions/workflows/test.yml)
 
-**Roaring bitmaps in Go, about 3 times as fast as the legacy Go library.** Goaring is also ahead of
+**Roaring bitmaps in Go, about 3 times as fast as [RoaringBitmap/roaring](https://github.com/RoaringBitmap/roaring).** Goaring is also ahead of
 CRoaring, the C library, on average on every processor it was raced on, mostly because it builds
 sets so quickly. [See the speeds](#speed).
 
@@ -52,7 +52,7 @@ It needs Go 1.25 or later, and nothing else.
   values that has any. Data that is not a valid set gives an error, never a crash.
 - **It shares its files with other languages.** Goaring reads and writes the
   [portable Roaring format](https://github.com/RoaringBitmap/RoaringFormatSpec) of the C, Java, Rust
-  and legacy Go libraries.
+  and other Go libraries.
 - **32 or 64 bits.** `goaring` holds values from 0 to 4,294,967,295. For larger ones
   [`goaring64`](https://pkg.go.dev/github.com/jpg/goaring/goaring64) has the same design. If your IDs
   are of type `int`, check that they fit before you convert them.
@@ -64,9 +64,9 @@ the searching there.
 ## Speed
 
 Averages over 12 real data sets of 32-bit values, on one core, with version 1.0.0.
-CRoaring, the C library, is 1.00, and higher is faster. Legacy Go is [RoaringBitmap/roaring](https://github.com/RoaringBitmap/roaring).
+CRoaring, the C library, is 1.00, and higher is faster. [RoaringBitmap/roaring](https://github.com/RoaringBitmap/roaring) is the Go library that most programs use.
 
-| New results on | Goaring | CRoaring | roaring-rs | Legacy Go |
+| New results on | Goaring | CRoaring | roaring-rs | RoaringBitmap/roaring |
 | --- | --: | --: | --: | --: |
 | ARM Neoverse V3 | **1.31** | 1.00 | 0.78 | 0.44 |
 | ARM Neoverse N2 | **1.20** | 1.00 | 0.80 | 0.42 |
@@ -77,12 +77,12 @@ CRoaring, the C library, is 1.00, and higher is faster. Legacy Go is [RoaringBit
 | AMD EPYC 7763 | **1.15** | 1.00 | 0.78 | 0.39 |
 | Intel Xeon 8370C | **1.07** | 1.00 | 0.78 | 0.37 |
 
-- **It beats the legacy Go library in every one of the 22 tests**, on all eight processors.
+- **It beats RoaringBitmap/roaring in every one of the 22 tests**, on all eight processors.
 - **It builds a set from sorted values 5.8 to 8.9 times as fast as CRoaring.** That is most of its
   lead. Without the two building tests it is between 2% behind and 7% ahead on ARM, and 2 to 14%
   behind on x86-64.
 - **Reusing memory pays.** Intersections then run 1.6 to 1.8 times as fast as CRoaring's. The average
-  with reused memory is 1.01 to 1.22, against 0.29 to 0.34 for the legacy library.
+  with reused memory is 1.01 to 1.22, against 0.29 to 0.34 for RoaringBitmap/roaring.
 
 CRoaring is ahead at writing, at looking up the same few values in every set, and on x86-64 at most
 set operations that make a new set. On one of the two ARM processors it is a little ahead there too.
@@ -139,10 +139,10 @@ fmt.Println(again.Equal(set)) // true
 work with streams. The format has no checksum. If you have to know that a file has changed, keep one
 beside it.
 
-## Moving from the legacy Go library
+## Moving from RoaringBitmap/roaring
 
 The files are the same, so there is nothing to convert. Only what `Freeze` wrote is in another
-format: read it with the legacy library, and write it with `WriteTo`. The calls map like this:
+format: read it with RoaringBitmap/roaring, and write it with `WriteTo`. The calls map like this:
 
 | RoaringBitmap/roaring | Goaring |
 | --- | --- |
@@ -177,7 +177,7 @@ afterwards.
 
 ## In other programs
 
-We put Goaring into four programs that use the legacy Go library. These are our own unofficial forks,
+We put Goaring into four programs that use RoaringBitmap/roaring. These are our own unofficial forks,
 which the projects have not reviewed, so each is a change to read or try:
 
 - [Milvus](https://github.com/jpg/milvus/tree/goaring), for the filters of its Go client
@@ -190,7 +190,7 @@ which the projects have not reviewed, so each is a change to read or try:
 ## When not to use it
 
 - **One value changes, then you combine sets or loop over them, again and again.** A `Builder` changes
-  fast and answers a few questions, but the rest needs a new `Bitmap` each time. The legacy library
+  fast and answers a few questions, but the rest needs a new `Bitmap` each time. RoaringBitmap/roaring
   changes its sets directly, and may suit you better.
 - **All the values are below 65,536.** A plain bitset takes 8 KB at most, and is simpler.
 - **The values are few and far apart.** One with no other within its block of 65,536 takes 10 bytes

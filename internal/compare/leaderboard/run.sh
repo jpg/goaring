@@ -1,7 +1,7 @@
 #!/bin/bash
 # SPDX-License-Identifier: Apache-2.0
 #
-# Ranks goaring, CRoaring, roaring-rs and the legacy Go library on this machine, by the
+# Ranks goaring, CRoaring, roaring-rs and RoaringBitmap/roaring on this machine, by the
 # rules in RULES.md. Needs Linux, Go, Rust, a C compiler, curl and 1 GB of disk.
 # Everything goes to work/: the report is work/report.md, every row is in
 # work/results.csv, and the times of every pass are in work/results.txt.
@@ -71,7 +71,7 @@ work/bin/leaderboard run work/inputs work/bin work/results.txt
   echo
   echo "- Machine: $(lscpu | sed -n 's/^ *Model name: *//p' | paste -sd, -), $(uname -m), $(nproc) processors"
   echo "- Compilers: $(go version | cut -d' ' -f3); $(rustc --version); $("${CC:-cc}" --version | head -n 1)"
-  echo "- Libraries: goaring $(git describe --always --dirty 2>/dev/null || echo unknown), CRoaring 5.7.1, roaring-rs 0.12.0, legacy Go (RoaringBitmap/roaring) 2.36.0"
+  echo "- Libraries: goaring $(git describe --always --dirty 2>/dev/null || echo unknown), CRoaring 5.7.1, roaring-rs 0.12.0, RoaringBitmap/roaring 2.36.0"
   echo "- $(date -u +%F)"
   work/bin/leaderboard report work/results.txt work/results.csv
 } | tee work/report.md
