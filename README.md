@@ -175,6 +175,18 @@ afterwards.
 
 [The guide to moving over](https://goaring.com/goaring/how-to/from-roaring/) goes through it step by step.
 
+## In other programs
+
+We put Goaring into four programs that use the legacy Go library. These are our own unofficial forks,
+which the projects have not reviewed, so each is a change to read or try:
+
+- [Milvus](https://github.com/jpg/milvus/tree/goaring), for the filters of its Go client
+- [SeaweedFS](https://github.com/jpg/seaweedfs/tree/goaring), to read which rows of a table are deleted
+- [iceberg-go](https://github.com/jpg/iceberg-go/tree/goaring), to keep the deleted rows
+- [Zoekt](https://github.com/jpg/zoekt/tree/goaring), for its sets of repositories
+
+[What got faster, and what got slower](https://goaring.com/forks/#goaring)
+
 ## When not to use it
 
 - **One value changes, then you combine sets or loop over them, again and again.** A `Builder` changes
