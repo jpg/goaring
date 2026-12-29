@@ -63,28 +63,29 @@ the searching there.
 
 ## Speed
 
-Averages over 12 real data sets of 32-bit values, on one core, timed two days before version 1.0.
+Averages over 12 real data sets of 32-bit values, on one core, with version 1.0.0.
 CRoaring, the C library, is 1.00, and higher is faster. Legacy Go is [RoaringBitmap/roaring](https://github.com/RoaringBitmap/roaring).
 
-| | Goaring | CRoaring | roaring-rs | Legacy Go |
+| New results on | Goaring | CRoaring | roaring-rs | Legacy Go |
 | --- | --: | --: | --: | --: |
-| ARM Neoverse V3, new results | **1.30** | 1.00 | 0.78 | 0.43 |
-| ARM Neoverse N2, new results | **1.22** | 1.00 | 0.80 | 0.44 |
-| AMD EPYC 9V45, new results | **1.18** | 1.00 | 0.74 | 0.36 |
-| AMD EPYC 7763, new results | **1.13** | 1.00 | 0.77 | 0.38 |
-| ARM Neoverse V3, reused memory | **1.22** | 1.00 | 0.65 | 0.31 |
-| ARM Neoverse N2, reused memory | **1.14** | 1.00 | 0.66 | 0.34 |
-| AMD EPYC 9V45, reused memory | **1.14** | 1.00 | 0.62 | 0.29 |
-| AMD EPYC 7763, reused memory | **1.11** | 1.00 | 0.63 | 0.30 |
+| ARM Neoverse V3 | **1.31** | 1.00 | 0.78 | 0.44 |
+| ARM Neoverse N2 | **1.20** | 1.00 | 0.80 | 0.42 |
+| AMD EPYC 9V74 | **1.22** | 1.00 | 0.76 | 0.38 |
+| AMD EPYC 9V45 | **1.20** | 1.00 | 0.75 | 0.37 |
+| Intel Xeon 8573C | **1.20** | 1.00 | 0.78 | 0.39 |
+| Intel Xeon 6975P-C | **1.18** | 1.00 | 0.75 | 0.40 |
+| AMD EPYC 7763 | **1.15** | 1.00 | 0.78 | 0.39 |
+| Intel Xeon 8370C | **1.07** | 1.00 | 0.78 | 0.37 |
 
-- **It beats the legacy Go library in every one of the 22 tests**, on all four processors.
-- **It builds a set from sorted values 5.8 to 8.6 times as fast as CRoaring.** That is most of its
-  lead for new results. Without the two building tests it is level to 7% ahead on ARM, and 6 to 9%
+- **It beats the legacy Go library in every one of the 22 tests**, on all eight processors.
+- **It builds a set from sorted values 5.8 to 8.9 times as fast as CRoaring.** That is most of its
+  lead. Without the two building tests it is between 2% behind and 7% ahead on ARM, and 2 to 14%
   behind on x86-64.
-- **Reusing memory pays.** Intersections then run 1.6 to 1.8 times as fast as CRoaring's.
+- **Reusing memory pays.** Intersections then run 1.6 to 1.8 times as fast as CRoaring's. The average
+  with reused memory is 1.01 to 1.22, against 0.29 to 0.34 for the legacy library.
 
 CRoaring is ahead at writing, at looking up the same few values in every set, and on x86-64 at most
-set operations that make a new set.
+set operations that make a new set. On one of the two ARM processors it is a little ahead there too.
 
 [BENCHMARKS.md](BENCHMARKS.md) has the tests, with the versions, the processors and how to repeat
 them. The [rules](internal/compare/leaderboard/RULES.md) end with a log of every change to them, and
