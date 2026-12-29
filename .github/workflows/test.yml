@@ -1,0 +1,170 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash # which fails if any part of a pipeline does, unlike the shell it is without this
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: arm64, runner: ubuntu-24.04-arm }
+          - { name: x86-64, runner: ubuntu-24.04 }
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    env:
+      COVERAGE: ${{ github.workspace }}/coverage
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version: stable
+          cache-dependency-path: "**/go.sum"
+      - run: mkdir "$COVERAGE"
+      - run: go test -coverpkg=./... -coverprofile="$COVERAGE/full.cov" ./...
+      - run: go test -race -short ./...
+      - run: go test -tags goaring_portable -short -coverpkg=./... -coverprofile="$COVERAGE/portable.cov" ./...
+      - run: GOARCH=386 go test -short ./... # where int has 32 bits
+        if: matrix.name == 'x86-64'
+      - run: go test ./...
+        working-directory: internal/compare
+      - run: grep -q avx512_vbmi2 /proc/cpuinfo || touch "$COVERAGE/no-avx512"
+        if: matrix.name == 'x86-64'
+      - uses: actions/upload-artifact@v7
+        with:
+          name: coverage-${{ matrix.name }}
+          path: ${{ env.COVERAGE }}
+
+  # Every statement must run on one of the machines.
+  coverage:
+    needs: test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: coverage-*
+          path: ${{ runner.temp }}
+      - run: |
+          if [ -e coverage-x86-64/no-avx512 ]; then export NO_AVX512=1; fi
+          "$GITHUB_WORKSPACE/.github/coverage.sh" coverage-{arm64,x86-64}/{full,portable}.cov
+        working-directory: ${{ runner.temp }}
+
+  # Looks briefly for inputs that break goaring. The fuzz workflow looks for longer.
+  fuzz:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: arm64, runner: ubuntu-24.04-arm }
+          - { name: x86-64, runner: ubuntu-24.04 }
+    name: fuzz on ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version: stable
+          cache-dependency-path: "**/go.sum"
+      - run: .github/fuzz.sh . FuzzOpen 20s
+      - run: .github/fuzz.sh . FuzzOperations 20s
+      - run: .github/fuzz.sh . FuzzSequence 20s
+      - run: .github/fuzz.sh goaring64 FuzzOpen 10s
+      - run: .github/fuzz.sh goaring64 FuzzSequence 20s
+      - run: .github/fuzz.sh internal/compare FuzzRandom 20s
+
+  # Processors that GitHub has no machines for, in an emulator. On s390x the bytes of a
+  # number are the other way around than in a file, and arm and wasm have 32-bit pointers.
+  emulated:
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [s390x, arm, wasm]
+    name: ${{ matrix.arch }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version: stable
+          cache-dependency-path: "**/go.sum"
+      - run: sudo apt-get update -qq && sudo apt-get install -qq qemu-user-static
+        if: matrix.arch != 'wasm'
+      - run: GOARCH=${{ matrix.arch }} go test -short -exec qemu-${{ matrix.arch }}-static ./...
+        if: matrix.arch != 'wasm'
+      - run: GOOS=js GOARCH=wasm go test -short -exec "$(go env GOROOT)/lib/wasm/go_js_wasm_exec" ./...
+        if: matrix.arch == 'wasm'
+
+  # The oldest Go that go.mod allows. Its assembler knows fewer instructions.
+  oldest:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: arm64, runner: ubuntu-24.04-arm }
+          - { name: x86-64, runner: ubuntu-24.04 }
+    name: oldest Go on ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version: "1.25.x"
+          cache: false # nothing to download
+      - run: go vet ./...
+      - run: go test -short ./...
+        env:
+          GOTOOLCHAIN: local
+
+  # Timings to read in the log, not a check. GitHub's machine is not a Graviton,
+  # so the ones that count come from internal/compare/lambda/run.sh.
+  speed:
+    name: speed on arm64
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version: stable
+          cache-dependency-path: "**/go.sum"
+      - run: go test -run '^$' -bench Kernels .
+      - run: go run . -prepare data && go run . -data data | jq -r 'del(.rows), (.rows[] | [.data, .operation, .roaring_ns, .new_ns, .reused_ns] | @tsv)'
+        working-directory: internal/compare/lambda
+      - run: go test -run '^$' -bench InPrograms -benchtime 200ms .
+        working-directory: internal/compare
+
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version: stable
+          cache-dependency-path: "**/go.sum"
+      - run: test -z "$(gofmt -l .)"
+      - run: go vet ./...
+      - run: go vet ./...
+        working-directory: internal/compare
+      - run: GOARCH=s390x go vet ./... && GOARCH=386 go vet ./... && GOOS=netbsd GOARCH=amd64 go vet ./...
+      - run: go run honnef.co/go/tools/cmd/staticcheck@v0.8.2 ./...

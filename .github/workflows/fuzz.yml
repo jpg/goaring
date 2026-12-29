@@ -1,0 +1,47 @@
+name: fuzz
+
+# Looks for inputs that break goaring for much longer than the test workflow does. Run it
+# before a release, or when code that reads data or changes sets in place has changed.
+on:
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: Minutes for each test
+        default: "30"
+  pull_request:
+    paths: [".github/workflows/fuzz.yml", ".github/fuzz.sh"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fuzz:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04-arm, ubuntu-24.04]
+        test:
+          - { name: FuzzOpen, dir: . }
+          - { name: FuzzOperations, dir: . }
+          - { name: FuzzSequence, dir: . }
+          - { name: FuzzOpen, dir: goaring64 }
+          - { name: FuzzSequence, dir: goaring64 }
+          - { name: FuzzRandom, dir: internal/compare }
+    name: ${{ matrix.test.name }} in ${{ matrix.test.dir }}, ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version: stable
+          cache-dependency-path: "**/go.sum"
+      - run: .github/fuzz.sh "$DIR" "$TEST" "${MINUTES}m"
+        env:
+          DIR: ${{ matrix.test.dir }}
+          TEST: ${{ matrix.test.name }}
+          MINUTES: ${{ inputs.minutes || '30' }}

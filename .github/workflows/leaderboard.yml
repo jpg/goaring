@@ -1,0 +1,37 @@
+name: leaderboard
+
+# Ranks goaring against the other Roaring libraries on GitHub's machines, which
+# differ from run to run. Compare numbers within a run only.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ["internal/compare/leaderboard/**", ".github/workflows/leaderboard.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  race:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04-arm, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version: stable
+          cache-dependency-path: "**/go.sum"
+      - run: lscpu
+      - run: ./run.sh
+        working-directory: internal/compare/leaderboard
+      - run: cat report.md >>"$GITHUB_STEP_SUMMARY"
+        working-directory: internal/compare/leaderboard/work
+      - run: cat results.csv
+        working-directory: internal/compare/leaderboard/work
