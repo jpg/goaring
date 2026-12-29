@@ -99,7 +99,7 @@ func prepare(src, dir string) error {
 // all in little-endian 32-bit words. The lists are:
 //
 //  1. the sets, in the portable Roaring format with run containers where they
-//     are smallest, written by the legacy Go library. These lengths are in bytes, and
+//     are smallest, written by RoaringBitmap/roaring. These lengths are in bytes, and
 //     the content is padded to whole words.
 //  2. the random pairs, as one item: the indexes of two sets, and so on
 //  3. the values at a quarter, half and three quarters of the range, as one item

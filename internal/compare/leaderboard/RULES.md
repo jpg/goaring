@@ -4,8 +4,8 @@ A change to these rules goes in the log at the end, with its reason.
 
 ## Libraries
 
-goaring, CRoaring 5.7.1 (C), roaring-rs 0.12.0 (Rust) and the legacy Go library
-(RoaringBitmap/roaring) 2.36.0, each pinned by hash. Each is built with full
+goaring, CRoaring 5.7.1 (C), roaring-rs 0.12.0 (Rust) and RoaringBitmap/roaring
+2.36.0, each pinned by hash. Each is built with full
 optimization for the processor it runs on. CRoaring is built with and without AVX-512,
 and gets the faster of the two for each test. For every test each library uses the
 fastest call that its documentation offers for the job, and the calls are listed next to
@@ -91,7 +91,7 @@ write, and the table of calls says so.
   posting lists in this way, and no other test did.
 - 2026-12-22: added write to the race with reused memory. Writing many sets into one buffer
   is how an index is made. goaring had been timed at this before, and seemed to do well.
-- 2026-12-27: the legacy Go library went from 2.34.0 to 2.36.0, released on 2026-12-23. It
+- 2026-12-27: RoaringBitmap/roaring went from 2.34.0 to 2.36.0, released on 2026-12-23. It
   has new NEON code for operations on arrays. Its in-place xor no longer changes its
   argument, so it gets no copy of that any more.
 - 2026-12-29: the rules now say that Go's collector does not run during the timed work with

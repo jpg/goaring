@@ -16,12 +16,12 @@ import (
 	"github.com/jpg/goaring/goaring64"
 )
 
-// What this file checks and times came up when goaring took the place of the legacy
-// library in programs that people use. The values are made up, in the same shapes. The
-// legacy library is faster in some of these cases, and they are here so that we see it.
+// What this file checks and times came up when goaring took the place of
+// RoaringBitmap/roaring in programs that people use. The values are made up, in the same shapes.
+// RoaringBitmap/roaring is faster in some of these cases, and they are here so that we see it.
 
 // Programs that change over keep their files, so both libraries should write the same
-// bytes for the same values, once the legacy one has looked for runs.
+// bytes for the same values, once RoaringBitmap/roaring has looked for runs.
 func TestSameBytes(t *testing.T) {
 	for seed := range uint64(1000) {
 		r := rand.New(rand.NewPCG(seed, 9))
@@ -38,7 +38,7 @@ func TestSameBytes(t *testing.T) {
 		r.Shuffle(len(values), func(i, j int) { values[i], values[j] = values[j], values[i] })
 		shuffled, _ := goaring.Of(values...).MarshalBinary()
 		if !bytes.Equal(sorted, want) || !bytes.Equal(shuffled, want) {
-			t.Fatalf("seed %d: %d values: %d and %d bytes, legacy %d", seed, len(values), len(sorted), len(shuffled), len(want))
+			t.Fatalf("seed %d: %d values: %d and %d bytes, RoaringBitmap/roaring %d", seed, len(values), len(sorted), len(shuffled), len(want))
 		}
 	}
 }
@@ -68,12 +68,12 @@ func TestSameBytesWide(t *testing.T) {
 		r.Shuffle(len(values), func(i, j int) { values[i], values[j] = values[j], values[i] })
 		shuffled, _ := goaring64.Of(values...).MarshalBinary()
 		if !bytes.Equal(sorted, want) || !bytes.Equal(shuffled, want) {
-			t.Fatalf("seed %d: %d values: %d and %d bytes, legacy %d", seed, len(values), len(sorted), len(shuffled), len(want))
+			t.Fatalf("seed %d: %d values: %d and %d bytes, RoaringBitmap/roaring %d", seed, len(values), len(sorted), len(shuffled), len(want))
 		}
 	}
 }
 
-// If goaring takes damaged data, the legacy library finds nothing wrong with it either,
+// If goaring takes damaged data, RoaringBitmap/roaring finds nothing wrong with it either,
 // and reads the same values. The reverse does not hold: goaring checks more.
 func TestDamagedBoth(t *testing.T) {
 	changes := 300
@@ -102,10 +102,10 @@ func TestDamagedBoth(t *testing.T) {
 			taken++
 			y := roaring.New()
 			if _, err := y.ReadFrom(bytes.NewReader(bad)); err != nil {
-				t.Fatalf("seed %d: only the legacy library refuses it: %v", seed, err)
+				t.Fatalf("seed %d: only RoaringBitmap/roaring refuses it: %v", seed, err)
 			}
 			if err := y.Validate(); err != nil {
-				t.Fatalf("seed %d: only the legacy library finds it invalid: %v", seed, err)
+				t.Fatalf("seed %d: only RoaringBitmap/roaring finds it invalid: %v", seed, err)
 			}
 			if !slices.Equal(slices.Collect(b.All()), y.ToArray()) {
 				t.Fatalf("seed %d: other values", seed)
@@ -150,10 +150,10 @@ func TestDamagedBothWide(t *testing.T) {
 			taken++
 			y := roaring64.New()
 			if _, err := y.ReadFrom(bytes.NewReader(bad)); err != nil {
-				t.Fatalf("seed %d: only the legacy library refuses it: %v", seed, err)
+				t.Fatalf("seed %d: only RoaringBitmap/roaring refuses it: %v", seed, err)
 			}
 			if err := y.Validate(); err != nil {
-				t.Fatalf("seed %d: only the legacy library finds it invalid: %v", seed, err)
+				t.Fatalf("seed %d: only RoaringBitmap/roaring finds it invalid: %v", seed, err)
 			}
 			if !slices.Equal(slices.Collect(b.All()), y.ToArray()) {
 				t.Fatalf("seed %d: other values", seed)
@@ -221,15 +221,15 @@ func BenchmarkInPrograms(b *testing.B) {
 
 		// A list of IDs is made, sent to a server, and read there.
 		compare(b, "make/"+d.name,
-			side{"legacy", func() { theirs(v) }},
+			side{"roaring", func() { theirs(v) }},
 			side{"goaring", func() { goaring.Of(v...) }})
 		compare(b, "write/"+d.name,
-			side{"legacy", func() { file.Reset(); other.WriteTo(&file) }},
+			side{"roaring", func() { file.Reset(); other.WriteTo(&file) }},
 			side{"goaring", func() { file.Reset(); mine.WriteTo(&file) }},
 			side{"goaring-AppendBinary", func() { room, _ = mine.AppendBinary(room[:0]) }})
 		compare(b, "read/"+d.name,
-			side{"legacy", func() { roaring.New().UnmarshalBinary(data) }}, // which checks little
-			side{"legacy-checked", func() {
+			side{"roaring", func() { roaring.New().UnmarshalBinary(data) }}, // which checks little
+			side{"roaring-checked", func() {
 				x := roaring.New()
 				x.UnmarshalBinary(data)
 				if err := x.Validate(); err != nil {
@@ -241,7 +241,7 @@ func BenchmarkInPrograms(b *testing.B) {
 		// The same from a file with more after the set.
 		var from bytes.Reader
 		compare(b, "read from a file/"+d.name,
-			side{"legacy", func() { from.Reset(data); roaring.New().ReadFrom(&from) }},
+			side{"roaring", func() { from.Reset(data); roaring.New().ReadFrom(&from) }},
 			side{"goaring-Decode", func() { from.Reset(data); goaring.Decode(nil, &from) }},
 			side{"goaring-Clone", func() {
 				x, _, err := goaring.OpenPrefix(data)
@@ -254,7 +254,7 @@ func BenchmarkInPrograms(b *testing.B) {
 		// Is this row in the set? For every row, in order.
 		end := v[len(v)-1] + 1
 		compare(b, "ask for each row/"+d.name,
-			side{"legacy", func() {
+			side{"roaring", func() {
 				for i := range end {
 					if other.Contains(i) {
 						found++
@@ -284,7 +284,7 @@ func BenchmarkInPrograms(b *testing.B) {
 			}
 		}
 		compare(b, "read after each change/"+d.name,
-			side{"legacy", func() {
+			side{"roaring", func() {
 				change(changing.CheckedAdd, changing.CheckedRemove)
 				if changing.Intersects(other) {
 					found++
@@ -311,7 +311,7 @@ func BenchmarkInPrograms(b *testing.B) {
 
 		// 1,000 new rows join the old ones, and the result goes to a file.
 		compare(b, "add 1K and write/"+d.name,
-			side{"legacy", func() {
+			side{"roaring", func() {
 				x := roaring.New()
 				for i := range uint32(1000) {
 					x.Add(i * 1000)
@@ -335,7 +335,7 @@ func BenchmarkInPrograms(b *testing.B) {
 	// Few values, one at a time.
 	for _, n := range []uint32{2, 10, 100} {
 		compare(b, fmt.Sprintf("add one by one/%d", n),
-			side{"legacy", func() {
+			side{"roaring", func() {
 				x := roaring.New()
 				for i := range n {
 					x.Add(i * 100_003)
@@ -364,7 +364,7 @@ func BenchmarkInPrograms(b *testing.B) {
 			mine[i], other[i] = ours(b, v), theirs(v)
 		}
 		compare(b, fmt.Sprintf("join lists/%d", n),
-			side{"legacy", func() { roaring.FastOr(other...) }},
+			side{"roaring", func() { roaring.FastOr(other...) }},
 			side{"goaring", func() { goaring.OrAll(nil, mine...) }})
 	}
 }
@@ -398,14 +398,14 @@ func BenchmarkInProgramsWide(b *testing.B) {
 			}
 		}
 		compare(b, "sorted/"+shape.name,
-			side{"legacy", func() { write(roaring64.BitmapOf(sorted...)) }},
+			side{"roaring", func() { write(roaring64.BitmapOf(sorted...)) }},
 			side{"goaring", func() { goaring64.AppendSorted(nil, sorted) }})
 		compare(b, "sorted, each twice/"+shape.name, // AppendSorted takes no value twice
-			side{"legacy", func() { write(roaring64.BitmapOf(twice...)) }},
+			side{"roaring", func() { write(roaring64.BitmapOf(twice...)) }},
 			side{"goaring", func() { goaring64.AppendSorted(nil, slices.Compact(slices.Clone(twice))) }})
 		compare(b, "any order/"+shape.name,
-			side{"legacy", func() { write(roaring64.BitmapOf(shape.values...)) }},
-			side{"legacy, sorted first", func() { write(roaring64.BitmapOf(slices.Sorted(slices.Values(shape.values))...)) }},
+			side{"roaring", func() { write(roaring64.BitmapOf(shape.values...)) }},
+			side{"roaring, sorted first", func() { write(roaring64.BitmapOf(slices.Sorted(slices.Values(shape.values))...)) }},
 			side{"goaring", func() { goaring64.Of(shape.values...).MarshalBinary() }})
 	}
 
@@ -448,7 +448,7 @@ func BenchmarkInProgramsWide(b *testing.B) {
 		}
 	}
 	compare(b, "read/999 empty parts",
-		side{"legacy", func() {
+		side{"roaring", func() {
 			if _, err := roaring64.New().ReadFrom(bytes.NewReader(data)); err != nil {
 				b.Fatal(err)
 			}

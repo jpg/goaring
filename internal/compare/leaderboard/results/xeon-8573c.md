@@ -2,21 +2,21 @@
 
 - Machine: INTEL(R) XEON(R) PLATINUM 8573C, x86_64, 2 processors
 - Compilers: go1.27.5; rustc 1.100.1 (20ddd0171 2026-11-25); cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
-- Libraries: goaring 1.0.0, CRoaring 5.7.1, roaring-rs 0.12.0, legacy Go (RoaringBitmap/roaring) 2.36.0
+- Libraries: goaring 1.0.0, CRoaring 5.7.1, roaring-rs 0.12.0, RoaringBitmap/roaring 2.36.0
 - 2026-12-29
 
 Numbers are speeds against CRoaring on this machine: 2.00 is twice as fast. RULES.md says how they are made.
 
 ## Overall, on real data
 
-|  | goaring | CRoaring | roaring-rs | Legacy Go |
+|  | goaring | CRoaring | roaring-rs | RoaringBitmap/roaring |
 |---|---:|---:|---:|---:|
 | New result | **1.20** | **1.00** | **0.78** | **0.39** |
 | Reused memory | **1.18** | **1.00** | **0.68** | **0.33** |
 
 ## New result, on real data
 
-| Test | goaring | CRoaring | roaring-rs | Legacy Go |
+| Test | goaring | CRoaring | roaring-rs | RoaringBitmap/roaring |
 |---|---:|---:|---:|---:|
 | and | 0.90 | 1.00 | 0.82 | 0.43 |
 | or | 0.88 | 1.00 | 0.75 | 0.37 |
@@ -38,7 +38,7 @@ Numbers are speeds against CRoaring on this machine: 2.00 is twice as fast. RULE
 
 ## Reused memory, on real data
 
-| Test | goaring | CRoaring | roaring-rs | Legacy Go |
+| Test | goaring | CRoaring | roaring-rs | RoaringBitmap/roaring |
 |---|---:|---:|---:|---:|
 | and | 1.70 | 1.00 | 1.01 | 0.83 |
 | or | 1.27 | 1.00 | 0.59 | 0.51 |
@@ -48,7 +48,7 @@ Numbers are speeds against CRoaring on this machine: 2.00 is twice as fast. RULE
 
 ## By group of data
 
-| Class, group | goaring | CRoaring | roaring-rs | Legacy Go |
+| Class, group | goaring | CRoaring | roaring-rs | RoaringBitmap/roaring |
 |---|---:|---:|---:|---:|
 | New result, Real | 1.20 | 1.00 | 0.78 | 0.39 |
 | New result, Unseen | 1.28 | 1.00 | 0.94 | 0.48 |
@@ -65,7 +65,7 @@ Numbers are speeds against CRoaring on this machine: 2.00 is twice as fast. RULE
 
 Won, tied and lost. A race is one data set in one test, and is won by at least 5%.
 
-| Class, group | goaring | roaring-rs | Legacy Go |
+| Class, group | goaring | roaring-rs | RoaringBitmap/roaring |
 |---|---:|---:|---:|
 | New result, Real | 96 / 17 / 91 | 75 / 10 / 119 | 9 / 4 / 191 |
 | New result, Unseen | 12 / 1 / 4 | 5 / 1 / 11 | 1 / 1 / 15 |
@@ -89,13 +89,13 @@ The slowest round less the fastest, as a part of the median, over all races.
 | goaring | 5 | 3% | 11% | 89% |
 | CRoaring | 5 | 2% | 7% | 97% |
 | roaring-rs | 5 | 2% | 8% | 65% |
-| Legacy Go | 5 | 4% | 11% | 114% |
+| RoaringBitmap/roaring | 5 | 4% | 11% | 114% |
 
 ## Appendix: without Go's garbage collector
 
 Real data, new results. The collector is off during the timed work, which no program could keep up. These are not in any score above.
 
-| Test | goaring | goaring, no GC | Legacy Go | Legacy Go, no GC |
+| Test | goaring | goaring, no GC | RoaringBitmap/roaring | RoaringBitmap/roaring, no GC |
 |---|---:|---:|---:|---:|
 | and | 0.90 | 0.88 | 0.43 | 0.54 |
 | or | 0.88 | 0.99 | 0.37 | 0.49 |
