@@ -105,6 +105,10 @@ func FromSorted(values []uint32) (*Bitmap, error) {
 // addSorted adds the values to s, which is empty. It returns false if they are not
 // strictly increasing, and then s has only some of them.
 func (s *set) addSorted(values []uint32) bool {
+	return s.addSortedAs(values, plan{})
+}
+
+func (s *set) addSortedAs(values []uint32, p plan) bool {
 	for len(values) > 0 {
 		end, n, sorted := firstPart(values)
 		if !sorted {
@@ -115,7 +119,7 @@ func (s *set) addSorted(values []uint32) bool {
 			s.addAlone(values[:end])
 		} else {
 			key, _ := split(values[0])
-			c := s.mem.newContainer(shapeOf(end, n))
+			c := s.mem.newContainer(p.shape(shapeOf(end, n)))
 			c.setValues(values[:end])
 			s.add(key, c)
 		}

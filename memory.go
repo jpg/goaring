@@ -19,11 +19,12 @@ import (
 // It has numbers of 32 bits, which is enough for the 512 MiB that all bitsets
 // take, and a single pointer. That keeps a Bitmap small, and quick to allocate.
 type memory struct {
-	chunk  unsafe.Pointer
-	size   uint32 // bytes in chunk
-	off    uint32 // bytes of chunk in use
-	gaps   uint32 // bytes of those that were skipped to align bitsets
-	opened bool   // chunk belongs to the caller of Open and is only to be read
+	chunk unsafe.Pointer
+	size  uint32 // bytes in chunk
+	off   uint32 // bytes of chunk in use
+	gaps  uint32 // bytes of those that were skipped to align bitsets
+	workingLayout
+	opened bool // chunk belongs to the caller of Open and is only to be read
 }
 
 func newMemory(chunk []byte) memory {
