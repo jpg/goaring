@@ -23,7 +23,7 @@ func (m *memory) storeBits(w *words, card int) container {
 	if card == 0 {
 		return container{}
 	}
-	if card > arrayMax {
+	if card > arrayMax || m.keepBitset(card) {
 		m.keep(bitsBytes)
 		return container{unsafe.Pointer(w), shape{int32(card), bitsWords, bitsKind}}
 	}
