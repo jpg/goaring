@@ -219,3 +219,23 @@ func ExampleDecode() {
 	// [1]
 	// [2 3]
 }
+
+// Open a frequently queried set once and share it between readers.
+func ExampleOpenFrozen() {
+	data, err := goaring.AppendSorted(nil, []uint32{2, 3, 5, 9})
+	if err != nil {
+		panic(err)
+	}
+	large, err := goaring.OpenFrozen(data)
+	if err != nil {
+		panic(err)
+	}
+	red := goaring.Of(1, 2, 5, 8).Freeze()
+	fmt.Println(red.AndCount(large))
+	fmt.Println(large.Rank(5))
+	fmt.Println(large.Select(2))
+	// Output:
+	// 2
+	// 2
+	// 5 true
+}

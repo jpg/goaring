@@ -139,10 +139,21 @@ fmt.Println(again.Equal(set)) // true
 work with streams. The format has no checksum. If you have to know that a file has changed, keep one
 beside it.
 
+## Query a set many times
+
+The experimental `goaring.OpenFrozen(data)` checks the same portable bytes as `Open`. Keep them
+unchanged while you use the set. For an independent snapshot of a `Bitmap`, use `set.Freeze()`.
+Readers can share either kind of `Frozen` set.
+
+`Frozen` caches the count and builds extra indexes for some sets. That can speed up `AndCount`,
+`Intersects`, `Rank` and `Select` at the cost of memory and time up front. For a single pass, use
+`Open`. Run `go test -run '^$' -bench BenchmarkFrozen -benchmem` to compare the two on your machine.
+
 ## Moving from RoaringBitmap/roaring
 
-The files are the same, so there is nothing to convert. Only what `Freeze` wrote is in another
-format: read it with RoaringBitmap/roaring, and write it with `WriteTo`. The calls map like this:
+The portable files are the same, so there is nothing to convert. If you used RoaringBitmap/roaring's
+`Freeze` to write a file, read it with that library and write it again with `WriteTo`. Goaring's
+`Freeze` works entirely in memory. The calls map like this:
 
 | RoaringBitmap/roaring | Goaring |
 | --- | --- |
