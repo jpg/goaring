@@ -139,7 +139,9 @@ func nextBit(w *words, i int, flip uint64) int {
 }
 
 // selectBit returns the position of set bit number i, counting from 0.
-func selectBit(w *words, i int) int {
+func selectBit(w *words, i int) int { return selectInWords(w[:], i) }
+
+func selectInWords(w []uint64, i int) int {
 	for k, x := range w {
 		if n := bits.OnesCount64(x); i >= n {
 			i -= n
