@@ -9,18 +9,34 @@ import (
 
 // AndCount returns the number of values in both a and b.
 func AndCount(a, b *Bitmap) uint64 {
+	if a == b {
+		return a.Count()
+	}
+	if a.n == 1 && b.n == 1 {
+		if a.keys()[0] != b.keys()[0] {
+			return 0
+		}
+		return uint64(a.at(0).andCount(b.at(0)))
+	}
+	return andCountFrom(a, b, 0, 0)
+}
+
+// andCountFrom counts the common values in the remaining containers.
+func andCountFrom(a, b *Bitmap, i, j uint) uint64 {
 	xn, yn := uint(a.n), uint(b.n)
-	if xn == 0 || yn == 0 {
+	if i >= xn || j >= yn {
 		return 0
 	}
-	if farLonger(int(xn), int(yn)) || farLonger(int(yn), int(xn)) {
-		return searchAndCount(a, b)
-	}
 	x, y := (*[containerSpan]uint16)(a.index)[:xn:xn], (*[containerSpan]uint16)(b.index)[:yn:yn]
+	if x[i] > y[yn-1] || y[j] > x[xn-1] {
+		return 0
+	}
+	if farLonger(int(xn-i), int(yn-j)) || farLonger(int(yn-j), int(xn-i)) {
+		return searchAndCount(a, b, int(i), int(j))
+	}
 	n := uint64(0) // two full sets share more values than an int of 32 bits can count
 	// Many pairs of Bitmaps share few keys, so passing over the others has to be
 	// quick. Unsigned indexes need no other bounds check.
-	i, j := uint(0), uint(0)
 	for i < xn && j < yn {
 		p, q := x[i], y[j]
 		if p == q {
@@ -46,13 +62,13 @@ func AndCount(a, b *Bitmap) uint64 {
 }
 
 // searchAndCount is AndCount for when one of a and b has far more keys.
-func searchAndCount(a, b *Bitmap) uint64 {
-	n := 0
-	common(a, b, func(x, y container) bool {
-		n += x.andCount(y)
+func searchAndCount(a, b *Bitmap, i, j int) uint64 {
+	n := uint64(0)
+	commonFrom(a, b, i, j, func(x, y container) bool {
+		n += uint64(x.andCount(y))
 		return true
 	})
-	return uint64(n)
+	return n
 }
 
 // OrCount returns the number of values in a or b.
@@ -105,7 +121,11 @@ func (b *Bitmap) Equal(other *Bitmap) bool {
 // common calls f with the containers of each key that a and b share until f
 // returns false. It reports whether every call returned true.
 func common(a, b *Bitmap, f func(x, y container) bool) bool {
-	for i, j := 0, 0; i < len(a.keys()) && j < len(b.keys()); {
+	return commonFrom(a, b, 0, 0, f)
+}
+
+func commonFrom(a, b *Bitmap, i, j int, f func(x, y container) bool) bool {
+	for i < len(a.keys()) && j < len(b.keys()) {
 		p, q := a.keys()[i], b.keys()[j]
 		switch {
 		case p < q:
@@ -134,6 +154,12 @@ func (x *container) equal(y *container) bool {
 }
 
 func (x container) andCount(y container) int {
+	if x.card == containerSpan {
+		return int(y.card)
+	}
+	if y.card == containerSpan {
+		return int(x.card)
+	}
 	if x.kind > y.kind {
 		x, y = y, x
 	}

@@ -2,6 +2,13 @@
 
 Versions follow [semantic versioning](https://semver.org).
 
+## Unreleased
+
+- In `goaring`, `AndPage` reads a page of matches in increasing order and stops when
+  the page is full. `AndPageWithCount` also returns the total number of matches.
+- `Count` adds up long lists of containers faster. `AndCount` can skip work when
+  both arguments are the same bitmap, their key ranges are disjoint or a container is full.
+
 ## 1.0.0 (2026-12-29)
 
 The first release.

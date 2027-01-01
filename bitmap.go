@@ -67,8 +67,15 @@ func join(key, low uint16) uint32 { return uint32(key)<<16 | uint32(low) }
 // Count returns the number of values. It adds up those of every container, one for each
 // block of 65,536 values that has any. IsEmpty is faster than comparing it to 0.
 func (b *Bitmap) Count() uint64 {
-	n := uint64(0)
-	for _, e := range b.entries() {
+	entries, n := b.entries(), uint64(0)
+	// Eight containers have at most 1<<19 values. Add them as int32
+	// before widening to cover a full set of 1<<32 values.
+	for len(entries) >= 8 {
+		n += uint64(entries[0].card + entries[1].card + entries[2].card + entries[3].card +
+			entries[4].card + entries[5].card + entries[6].card + entries[7].card)
+		entries = entries[8:]
+	}
+	for _, e := range entries {
 		n += uint64(e.card)
 	}
 	return n

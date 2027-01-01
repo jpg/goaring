@@ -108,6 +108,22 @@ all.
 Do not change a set while you loop over it, not even in the same goroutine. Finish the loop first, or
 loop over a `Clone`.
 
+## Read a page of matches
+
+For 32-bit sets, `AndPage` reads a page in increasing order without building the whole
+intersection. The last argument is the number of matches to skip.
+
+```go
+var page [20]uint32
+n := goaring.AndPage(page[:], red, large, 0)
+fmt.Println(page[:n]) // [2 5]
+```
+
+For the next page, skip 20. To tell whether one follows, ask for 21 and show the first 20.
+If you also need the exact total, `n, total := goaring.AndPageWithCount(page[:], red, large, 0)`
+keeps counting after the page is full. For many pages in a row, consider building the
+intersection once with `And` and reading it with `Cursor.Fill`.
+
 ## Change a set
 
 A `Bitmap` changes only as a destination. To add and remove values, use a `Builder`:
