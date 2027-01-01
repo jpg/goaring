@@ -22,7 +22,7 @@ agree to license it under the [Apache License 2.0](LICENSE).
 
 | Files | What they hold |
 | --- | --- |
-| `bitmap.go`, `build.go`, `ops.go`, `count.go`, `cursor.go`, `encoding.go` | The public API |
+| `bitmap.go`, `build.go`, `ops.go`, `count.go`, `page.go`, `cursor.go`, `encoding.go` | The public API |
 | `builder.go` | `Builder`, a set that can be changed |
 | `container.go` | The three layouts for 65,536 possible values |
 | `memory.go`, `store.go` | Where results go, and which layout they take |

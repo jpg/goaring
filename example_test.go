@@ -42,6 +42,26 @@ func ExampleAnd_reuse() {
 	// Output: [4 6]
 }
 
+// Ask for one extra match to tell whether another page follows.
+func ExampleAndPage() {
+	red := goaring.Of(1, 2, 5, 8, 9)
+	large := goaring.Of(2, 3, 5, 9)
+	const size = 2
+	var buf [size + 1]uint32
+	n := goaring.AndPage(buf[:], red, large, 0)
+	fmt.Println(buf[:min(n, size)], n > size)
+	// Output: [2 5] true
+}
+
+func ExampleAndPageWithCount() {
+	red := goaring.Of(1, 2, 5, 8, 9)
+	large := goaring.Of(2, 3, 5, 9)
+	var buf [2]uint32
+	n, total := goaring.AndPageWithCount(buf[:], red, large, 2)
+	fmt.Println(buf[:n], total)
+	// Output: [9] 3
+}
+
 // Bitmaps can be shared by goroutines without locks as long as none of them is a
 // destination.
 func ExampleAndCount_parallel() {
